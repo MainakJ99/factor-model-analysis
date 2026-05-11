@@ -1,33 +1,41 @@
-# Factor Model Analysis of US Mega-Cap Stocks
+# Factor Model Analysis of US Mega-Cap Equity Returns
 
-This project explores how well standard asset pricing models explain the returns of large US stocks between 2012 and 2026.
+An empirical finance project analyzing whether the returns of major US stocks can be explained by standard asset pricing factors or whether they exhibit statistically significant alpha.
 
-I used:
+The project compares:
 - CAPM
-- Fama-French 3 Factor
-- Carhart 4 Factor
-- Fama-French 5 Factor models
+- Fama-French 3-Factor Model (FF3)
+- Carhart 4-Factor Model
+- Fama-French 5-Factor Model (FF5)
 
-The analysis includes:
-- HAC/Newey-West corrected regressions
+using robust econometric techniques including:
+- Newey-West HAC standard errors
 - residual diagnostics
-- model comparison using AIC/BIC
+- model selection with AIC/BIC
 - alpha significance testing
-- equal-weight portfolio analysis
 
-The goal was not just to run factor regressions, but to check whether the results actually hold up statistically after accounting for heteroskedasticity, autocorrelation, and model complexity.
+Repository: https://github.com/MainakJ99/factor-model-analysis
 
-## Main Takeaway
+---
 
-After applying HAC-adjusted inference, none of the individual stocks showed statistically significant alpha under the FF5 model.
+## Project Objective
 
-The equal-weight portfolio did show a positive and statistically significant alpha (~6% annualized), but this likely comes from:
-1. diversification reducing variance, and
-2. survivorship/selection bias since the universe consists of successful mega-cap firms from 2026.
+A common mistake in retail-level factor analysis is treating large positive alpha estimates as proof of stock-picking skill or market inefficiency without checking whether the estimates are statistically reliable.
 
-So while some stocks show large raw alpha estimates, the evidence for persistent “unexplained” outperformance becomes much weaker once standard errors and model specification are handled properly.
+This project focuses on a more careful question:
+
+> After controlling for known equity risk factors and correcting for statistical issues in financial time series, do these mega-cap stocks still exhibit significant alpha?
+
+The analysis emphasizes:
+- robust statistical inference,
+- econometric diagnostics,
+- and interpretation of factor exposures rather than pure prediction.
+
+---
 
 ## Stocks Analyzed
+
+The study uses monthly returns for:
 
 - AAPL
 - MSFT
@@ -37,65 +45,119 @@ So while some stocks show large raw alpha estimates, the evidence for persistent
 - JNJ
 - XOM
 - WMT
-- Equal-weight portfolio
+
+along with an equal-weight portfolio constructed from the same universe.
+
+Sample period:
+- June 2012 – January 2026
+
+The start date is constrained by META's IPO history.
+
+---
 
 ## Data Sources
 
-- Kenneth French Data Library
-- yfinance
+### Return Data
+- `yfinance`
+- Adjusted close prices resampled to month-end
 
-Monthly data was used from:
-- June 2012 → January 2026
+### Factor Data
+- Kenneth French Data Library
+- Fama-French 5 Factors
+- Carhart Momentum Factor
+
+---
 
 ## Methodology
 
-| Component | Choice |
+| Component | Implementation |
 |---|---|
 | Frequency | Monthly |
-| Estimation | OLS with Newey-West HAC errors |
-| HAC lags | 6 |
-| Models | CAPM, FF3, Carhart, FF5 |
+| Regression Method | OLS |
+| Inference Correction | Newey-West HAC |
+| HAC Lags | 6 |
+| Models Compared | CAPM, FF3, Carhart, FF5 |
 | Diagnostics | Breusch-Pagan, Ljung-Box, Jarque-Bera |
-| Model selection | AIC, BIC, Adjusted R² |
+| Model Selection | AIC, BIC, Adjusted R² |
 
-I used HAC standard errors because plain OLS assumptions are usually unrealistic for equity return data. Monthly returns often show volatility clustering and changing variance over time.
+### Why HAC Standard Errors?
 
-BIC was used as the primary selection metric since it penalizes unnecessary complexity more aggressively than AIC.
+Financial return series often violate classical OLS assumptions because:
+- volatility changes over time,
+- residuals may be serially correlated,
+- shocks cluster during stressed market periods.
 
-## Some Interesting Observations
+Using Newey-West HAC corrections produces more reliable:
+- standard errors,
+- t-statistics,
+- and p-values.
 
-### 1. FF5 generally captures the return structure reasonably well
+This prevents overstating statistical significance.
 
-For most assets, Ljung-Box tests failed to reject residual autocorrelation, which suggests the models are not missing large serial patterns.
+---
 
-However, heteroskedasticity still appeared in some cyclical names like:
-- JPM
-- XOM
+## Residual Diagnostics
 
-### 2. Factor explanatory power varies a lot across stocks
+The project performs diagnostic testing on regression residuals for every specification.
 
-Some firms behaved like classic factor-driven stocks:
+### Breusch-Pagan Test
+Checks for heteroskedasticity (changing variance).
+
+### Ljung-Box Test
+Checks for residual autocorrelation across multiple lags.
+
+### Jarque-Bera Test
+Checks whether residuals are approximately normally distributed.
+
+These diagnostics help evaluate whether the assumptions behind regression inference are reasonable.
+
+---
+
+## Key Findings
+
+### 1. Most apparent alpha weakens after robust inference
+
+Several stocks show large raw alpha estimates under simpler specifications, but statistical significance declines after:
+- expanding factor controls,
+- and applying HAC-adjusted standard errors.
+
+Under FF5:
+- none of the individual stocks exhibit statistically significant alpha at the 5% level.
+
+---
+
+### 2. The equal-weight portfolio retains positive alpha
+
+The equal-weight portfolio shows statistically significant positive alpha under FF5.
+
+However, this likely reflects:
+- diversification reducing variance,
+- and survivorship/selection bias from using successful mega-cap firms as of 2026.
+
+---
+
+### 3. Factor explanatory power differs across firms
+
+Some stocks are strongly explained by standard factors:
 - MSFT
 - JPM
 - XOM
 
-Others were much more idiosyncratic:
+Others remain more idiosyncratic:
 - META
 - WMT
 
-META was especially difficult for FF5 to explain consistently.
+META in particular appears less compatible with traditional FF-style factor structure.
 
-### 3. Momentum was less useful than expected
+---
 
-The Carhart momentum factor improved fit slightly for a few assets, but not enough to consistently justify the additional parameter cost under BIC.
+### 4. Additional factors do not always improve the model
 
-### 4. Large alpha estimates do not automatically imply significance
+Although FF5 often improves in-sample fit, BIC frequently prefers simpler specifications when additional parameters do not justify their complexity.
 
-Several stocks showed fairly large annualized alpha estimates, but the HAC-adjusted standard errors were also large.
+Momentum factors were generally not preferred under BIC.
 
-That means the null hypothesis of zero alpha could not be rejected for any individual stock under FF5.
-
-This was one of the main conclusions of the project.
+---
 
 ## Repository Structure
 
@@ -109,6 +171,8 @@ factor-model-analysis/
 └── reports/
     └── figures/
 ```
+
+---
 
 ## Running the Project
 
@@ -130,35 +194,58 @@ pip install -r requirements.txt
 jupyter notebook notebooks/
 ```
 
-## Limitations
-
-A few important caveats:
-
-- The stock universe is survivorship-biased.
-- The sample period includes unusual macro regimes (COVID, zero-rate era, 2022 drawdown).
-- Residuals are not perfectly normal.
-- Analysis is monthly only.
-- Factor loadings may not be stable through time.
-
-## Future Improvements
-
-Some extensions I would like to add later:
-- rolling-window factor estimation
-- GRS joint alpha testing
-- out-of-sample validation
-- factor contribution decomposition
-- survivorship-bias-free universe expansion
-
-## References
-
-- Fama & French (1993)
-- Fama & French (2015)
-- Carhart (1997)
-- Newey & West (1987)
-- Gibbons, Ross & Shanken (1989)
+The notebooks are self-contained and fetch data directly from online sources.
 
 ---
 
-Author: Mainak Jana
+## Main Libraries Used
 
-GitHub Repository: https://github.com/MainakJ99/factor-model-analysis
+- pandas
+- numpy
+- statsmodels
+- scipy
+- matplotlib
+- yfinance
+
+---
+
+## Limitations
+
+A few important limitations should be noted:
+
+- The stock universe is survivorship-biased.
+- Monthly data limits sample size (~164 observations).
+- Factor loadings may vary across market regimes.
+- Residuals are not perfectly normal.
+- The analysis is explanatory rather than predictive.
+
+---
+
+## Possible Extensions
+
+Some natural next steps include:
+
+- Rolling-window factor estimation
+- GARCH-based conditional volatility models
+- Out-of-sample testing
+- GRS joint alpha testing
+- Regime-switching analysis
+- Expansion to a survivorship-bias-free universe
+
+---
+
+## References
+
+- Fama, E. F., & French, K. R. (1993)
+- Fama, E. F., & French, K. R. (2015)
+- Carhart, M. M. (1997)
+- Newey, W. K., & West, K. D. (1987)
+- Gibbons, Ross, & Shanken (1989)
+
+---
+
+## Author
+
+Mainak Jana
+
+GitHub: https://github.com/MainakJ99/factor-model-analysis
