@@ -1,0 +1,17 @@
+# Core data + numerical
+numpy>=1.24
+pandas>=2.0          # "ME" resample alias requires pandas 2.x
+
+# Market data
+yfinance>=0.2.40     # modern Tickers API + auto_adjust default behavior
+
+# Econometrics
+statsmodels>=0.14    # HAC cov_type, GLS, robust SE machinery
+
+# Plotting
+matplotlib>=3.7
+seaborn>=0.12
+
+# Notebook runtime
+jupyter>=1.0
+ipykernel>=6.25
